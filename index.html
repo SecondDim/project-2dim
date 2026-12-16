@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>節拍迴路 // BEAT-CIRCUIT</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div class="arcade-backdrop">
+    <div class="cabinet-frame">
+      <canvas id="game-canvas" aria-label="節拍迴路遊戲畫布"></canvas>
+
+      <!-- Top-right quick HUD controls -->
+      <div id="hud-quick-actions" class="hud-quick-actions hidden">
+        <button id="btn-mute" class="hud-icon-btn" type="button" title="靜音">🔊</button>
+        <button id="btn-settings" class="hud-icon-btn" type="button" title="設定與延遲校準">⚙</button>
+        <button id="btn-pause" class="hud-icon-btn" type="button" title="暫停">⏸</button>
+      </div>
+
+      <!-- Mobile single-hand Beat Dash button -->
+      <button id="btn-mobile-dash" class="mobile-dash-btn hidden" type="button">
+        ⚡ DASH
+      </button>
+
+      <!-- TITLE OVERLAY -->
+      <section id="overlay-title" class="overlay-screen">
+        <div class="panel-card title-card">
+          <div class="cyber-badge">WEB AUDIO × BALLISTIC CIRCUIT // v0.1</div>
+          <h1 class="game-title">節拍迴路</h1>
+          <p class="game-subtitle">BEAT-CIRCUIT</p>
+
+          <div class="guide-grid">
+            <div class="guide-item">
+              <div class="guide-icon">⇄</div>
+              <h3>移動與節拍射擊</h3>
+              <p>使用 <strong>A / D</strong>、<strong>← / →</strong> 或<strong>單指拖曳</strong>閃避彈幕，主砲隨 120 BPM 8 步進自動開火。</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-icon">⚡</div>
+              <h3>重拍衝刺 ±120ms</h3>
+              <p>重拍閃爍時按 <strong>空白鍵 / 雙擊</strong> 觸發無敵瞬移＋<strong>2 倍超載共振</strong>；誤按將鎖定 1 拍。</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-icon">◈</div>
+              <h3>管線順序 × 奇偶拍</h3>
+              <p>調整晶片前後決定「發射分裂」或「穿透後爆散」；切換<strong>偶拍</strong>擊破相位盾衛！</p>
+            </div>
+          </div>
+
+          <div id="title-best-record" class="best-record-box"></div>
+
+          <button id="btn-start-game" class="primary-glow-btn" type="button">
+            點擊啟動迴路 // INITIALIZE AUDIO
+          </button>
+        </div>
+      </section>
+
+      <!-- CIRCUIT PATCHING OVERLAY -->
+      <section id="overlay-patching" class="overlay-screen hidden">
+        <div class="panel-card patching-card">
+          <header class="patching-header">
+            <h2 id="patching-heading">WAVE CLEAR // 迴路構築</h2>
+            <p id="patching-subheading">選擇 1 顆晶片放入插槽，上方即時試聽與預覽彈道</p>
+          </header>
+
+          <div class="preview-wrap">
+            <canvas id="preview-canvas" width="520" height="180"></canvas>
+          </div>
+
+          <div id="offer-cards" class="offer-cards"></div>
+
+          <div id="patching-hint" class="patching-hint"></div>
+
+          <div id="patching-slots" class="patching-slots"></div>
+
+          <footer class="patching-footer">
+            <button id="btn-skip-offer" class="secondary-btn" type="button">略過補給 (+150 分)</button>
+            <button id="btn-next-wave" class="primary-glow-btn" type="button" disabled>啟動下一波 ▶</button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- SETTINGS / PAUSE OVERLAY -->
+      <section id="overlay-settings" class="overlay-screen hidden">
+        <div class="panel-card settings-card">
+          <h2 id="settings-title">遊戲暫停 // PAUSED</h2>
+
+          <div class="setting-row">
+            <label for="input-volume">主音量（Master Volume）</label>
+            <div class="slider-group">
+              <input id="input-volume" type="range" min="0" max="100" step="5" value="75" />
+              <span id="volume-readout">75%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label>靜音切換</label>
+            <button id="btn-settings-mute" class="secondary-btn" type="button">音效開啟中</button>
+          </div>
+
+          <div class="setting-row">
+            <label for="input-offset">藍牙延遲微調（Audio Latency Offset）</label>
+            <div class="slider-group">
+              <input id="input-offset" type="range" min="-100" max="100" step="10" value="0" />
+              <span id="offset-readout">+0 ms</span>
+            </div>
+            <small class="setting-help">若使用藍牙耳機覺得畫面比聲音早，請往右調整正值（+ms）。</small>
+          </div>
+
+          <div class="settings-actions">
+            <button id="btn-resume" class="primary-glow-btn" type="button">繼續遊戲</button>
+            <button id="btn-restart" class="secondary-btn" type="button">重新開始</button>
+            <button id="btn-home" class="ghost-btn" type="button">返回標題</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY / GAME OVER OVERLAY -->
+      <section id="overlay-result" class="overlay-screen hidden">
+        <div class="panel-card result-card">
+          <h2 id="result-title" class="result-title">SYSTEM CLEARED</h2>
+          <div id="result-new-record" class="new-record-badge hidden">★ NEW HIGH SCORE ★</div>
+          <div id="result-stats" class="result-stats"></div>
+          <div class="result-circuit-label">最終彈道迴路配置</div>
+          <div id="result-circuit" class="result-circuit"></div>
+
+          <div class="result-actions">
+            <button id="btn-endless" class="primary-glow-btn hidden" type="button">挑戰無盡超頻 WAVE 11+ ▶</button>
+            <button id="btn-retry" class="primary-glow-btn" type="button">再次出擊 RETRY</button>
+            <button id="btn-result-home" class="ghost-btn" type="button">返回標題</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

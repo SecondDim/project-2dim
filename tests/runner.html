@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>Beat-Circuit Unit Tests</title>
+  <style>
+    body {
+      background: #060812;
+      color: #eef4ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 24px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #00f5d4;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>節拍迴路 Beat-Circuit // Automated Unit Tests</h1>
+  <div id="test-root">Running tests...</div>
+  <script type="module">
+    import { renderTestReport } from './unit.test.js';
+    renderTestReport(document.getElementById('test-root'));
+  </script>
+</body>
+</html>
